@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viktorina: Tovar bozorining kon'yunkturasi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .start-screen, .quiz-screen, .result-screen {
+            display: none;
+        }
+        
+        .start-screen.active, .quiz-screen.active, .result-screen.active {
+            display: block;
+        }
+        
+        .start-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .start-info h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .start-info ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .question-number {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .timer {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .score {
+            background: #51cf66;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .difficulty-easy {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .difficulty-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05em;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .option.correct {
+            background: #51cf66;
+            color: white;
+            border-color: #51cf66;
+        }
+        
+        .option.incorrect {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-screen {
+            text-align: center;
+        }
+        
+        .result-score {
+            font-size: 4em;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .result-message {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .result-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .result-details p {
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+        
+        .feedback {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        
+        .feedback strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Boshlang'ich ekran -->
+        <div class="start-screen active">
+            <h1>🎯 Viktorina</h1>
+            <div class="subtitle">Tovar bozorining kon'yunkturasi</div>
+            
+            <div class="start-info">
+                <h2>Viktorina qoidalari:</h2>
+                <ul>
+                    <li>Jami 25 ta savol (15 oson + 10 o'rta)</li>
+                    <li>Oson savollar — 10 ball</li>
+                    <li>O'rta savollar — 20 ball</li>
+                    <li>Har bir savol uchun 30 soniya</li>
+                    <li>Maksimal 350 ball</li>
+                    <li>Bitta to'g'ri javobni tanlang</li>
+                </ul>
+            </div>
+            
+            <button onclick="startQuiz()">Viktorinani boshlash</button>
+        </div>
+        
+        <!-- Viktorina ekrani -->
+        <div class="quiz-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            
+            <div class="question-header">
+                <span class="question-number" id="questionNumber"></span>
+                <span class="timer" id="timer">30</span>
+                <span class="score" id="currentScore">Ball: 0</span>
+            </div>
+            
+            <div class="difficulty-badge" id="difficultyBadge"></div>
+            <div class="question-text" id="questionText"></div>
+            
+            <div class="options" id="optionsContainer"></div>
+            
+            <div class="feedback" id="feedback" style="display: none;"></div>
+            
+            <button id="nextButton" onclick="nextQuestion()" disabled>Keyingi savol</button>
+        </div>
+        
+        <!-- Natijalar ekrani -->
+        <div class="result-screen">
+            <h1>🎉 Viktorina tugadi!</h1>
+            
+            <div class="result-score" id="finalScore"></div>
+            <div class="result-message" id="resultMessage"></div>
+            
+            <div class="result-details">
+                <p>✅ To'g'ri javoblar: <strong id="correctCount"></strong></p>
+                <p>❌ Noto'g'ri javoblar: <strong id="incorrectCount"></strong></p>
+                <p>📊 To'g'ri javoblar foizi: <strong id="percentage"></strong></p>
+                <p>⏱️ O'rtacha vaqt (savol uchun): <strong id="avgTime"></strong></p>
+            </div>
+            
+            <button onclick="restartQuiz()">Qaytadan boshlash</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Oson savollar (10 ball)
+            {
+                question: "Bozor kon'yunkturasi nima?",
+                options: [
+                    "Tovar narxi",
+                    "Bozor holatini belgilovchi sharoitlar va omillar yig'indisi",
+                    "Ombordagi tovarlar miqdori",
+                    "Sotuvchi va xaridor o'rtasidagi shartnoma"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Quyidagilardan qaysi biri talab omiliga tegishli?",
+                options: [
+                    "Ishlab chiqarish texnologiyasi",
+                    "Aholining daromadi",
+                    "Xom ashyo qiymati",
+                    "Ishlab chiqaruvchilar soni"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Talab oshsa va taklif o'zgarmasdan qolsa, narx bilan nima bo'ladi?",
+                options: [
+                    "Narx tushadi",
+                    "Narx oshadi",
+                    "Narx o'zgarmaydi",
+                    "Narx yo'qoladi"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Birja tovari bu:",
+                options: [
+                    "Faqat do'konlarda sotiladigan tovar",
+                    "Birjada sotiladigan standartlashtirilgan tovar",
+                    "Eksport uchun tovar",
+                    "Qimmat tovar"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Quyidagilardan qaysi biri birja tovari EMAS?",
+                options: [
+                    "Neft",
+                    "Oltin",
+                    "Buyurtma asosida tayyorlangan mebel",
+                    "Bug'doy"
+                ],
+                correct: 2,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Talabning mavsumiy xususiyati nimani anglatadi?",
+                options: [
+                    "Tovar faqat yozda sotiladi",
+                    "Yil davomida talabning muntazam o'zgarishi",
+                    "Tovar buzilgan",
+                    "Narx doimo oshib boradi"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Bozorda taklif nima?",
+                options: [
+                    "Tovar reklamasi",
+                    "Sotuvchilar ma'lum narxda sotishga tayyor bo'lgan tovar miqdori",
+                    "Tovar sotib olish istagi",
+                    "Tovarga chegirma"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Sotuvchi uchun qulay kon'yunktura bu qachon?",
+                options: [
+                    "Talab yuqori, narxlar oshmoqda",
+                    "Talab past, narxlar tushmoqda",
+                    "Raqobat yuqori",
+                    "Tovar sotilmayapti"
+                ],
+                correct: 0,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Tovar taqchilligi qachon yuzaga keladi?",
+                options: [
+                    "Taklif talabdan oshganda",
+                    "Talab taklifdan oshganda",
+                    "Talab taklifga tenglashganda",
+                    "Tovar qimmat bo'lganda"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Qaysi omil taklifga ta'sir qiladi?",
+                options: [
+                    "Iste'molchilarning moda va ta'mi",
+                    "Ishlab chiqarish xarajatlari",
+                    "Xaridorlarning daromadi",
+                    "Reklama"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Muvozanat narxi nimani ko'rsatadi?",
+                options: [
+                    "Bozoridagi eng yuqori narx",
+                    "Talab va taklif tenglashadigan narx",
+                    "Tovarning tannarxi",
+                    "Minimal narx"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Bozorda raqobat nimaga olib keladi?",
+                options: [
+                    "Narxlarning oshishiga",
+                    "Sifatning pasayishiga",
+                    "Sifatning yaxshilanishi va narxlarning optimallashuviga",
+                    "Tovarlarning yo'qolishiga"
+                ],
+                correct: 2,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Talab nima?",
+                options: [
+                    "Ishlab chiqarilgan tovar miqdori",
+                    "Iste'molchilarning tovar sotib olish istagi va imkoniyati",
+                    "Tovar narxi",
+                    "Tovar reklamasi"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Bozor narxi nimaning ta'siri ostida shakllanadi?",
+                options: [
+                    "Faqat sotuvchining xohishi",
+                    "Faqat xaridorning xohishi",
+                    "Talab va taklifning o'zaro ta'siri",
+                    "Davlat buyrug'i"
+                ],
+                correct: 2,
+                difficulty: "easy",
+                points: 10
+            },
+            {
+                question: "Bozorda tovar ortiqchiligi qachon yuzaga keladi?",
+                options: [
+                    "Talab taklifdan oshganda",
+                    "Taklif talabdan oshganda",
+                    "Narx juda past bo'lganda",
+                    "Tovar sifatli bo'lganda"
+                ],
+                correct: 1,
+                difficulty: "easy",
+                points: 10
+            },
+            // O'rta savollar (20 ball)
+            {
+                question: "Milliy valyutaning devalvatsiyasi eksportga qanday ta'sir qiladi?",
+                options: [
+                    "Eksport yanada foydali bo'ladi",
+                    "Eksport kamroq foydali bo'ladi",
+                    "Hech qanday ta'sir qilmaydi",
+                    "Eksport to'xtaydi"
+                ],
+                correct: 0,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Bug'doy bozorida hosilsizlik sodir bo'lsa nima bo'ladi?",
+                options: [
+                    "Taklif kamayadi, narxlar oshadi",
+                    "Taklif oshadi, narxlar tushadi",
+                    "Talab tushadi, narxlar tushadi",
+                    "Hech narsa o'zgarmaydi"
+                ],
+                correct: 0,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Egiluvchan talab nimani anglatadi?",
+                options: [
+                    "Talab narx o'zgarishiga kuchli ta'sir ko'rsatadi",
+                    "Talab narxga bog'liq emas",
+                    "Talab doimo oshadi",
+                    "Tovar sifatsiz"
+                ],
+                correct: 0,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Qaysi tovar EGILUVCHAN bo'lmagan talabga ega?",
+                options: [
+                    "Hashamatli avtomobillar",
+                    "Birinchi zarurat dori-darmonlari",
+                    "Zargarlik buyumlari",
+                    "Turistik putevkalar"
+                ],
+                correct: 1,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Bozorda monopoliya nimaga olib keladi?",
+                options: [
+                    "Narxlarning pasayishiga",
+                    "Narxlarning oshib ketishiga",
+                    "Sifatning yaxshilanishiga",
+                    "Raqobatning o'sishiga"
+                ],
+                correct: 1,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Ishlab chiqaruvchilar o'rtasidagi narx urushi nima?",
+                options: [
+                    "Narxlar bo'yicha sud tortishuvlari",
+                    "Bozorni egallash uchun ketma-ket narxlarni pasaytirish",
+                    "Tovar sotishni taqiqlash",
+                    "Bir vaqtning o'zida narxlarni oshirish"
+                ],
+                correct: 1,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Sanksiyalar bozor kon'yunkturasiga qanday ta'sir qiladi?",
+                options: [
+                    "Savdoni cheklaydi, taklif va talabni o'zgartiradi",
+                    "Tovarlar sonini oshiradi",
+                    "Barcha narxlarni pasaytiradi",
+                    "Hech qanday ta'sir qilmaydi"
+                ],
+                correct: 0,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Tovarlar-substitutlar (o'rnini bosuvchi) bu:",
+                options: [
+                    "Bir-birini to'ldiruvchi tovarlar (choy va shakar)",
+                    "Bir-birini almashtiruvchi tovarlar (yog' va margarin)",
+                    "Qimmat tovarlar",
+                    "Import tovarlari"
+                ],
+                correct: 1,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Inflyatsiya bozor kon'yunkturasiga qanday ta'sir qiladi?",
+                options: [
+                    "Xarid qobiliyatini pasaytiradi",
+                    "Aholining daromadini oshiradi",
+                    "Tovarlar sifatini yaxshilaydi",
+                    "Ishlab chiqarishni oshiradi"
+                ],
+                correct: 0,
+                difficulty: "medium",
+                points: 20
+            },
+            {
+                question: "Fyuchers shartnomasi nima?",
+                options: [
+                    "Kelajakda tovar yetkazib berish to'g'risidagi qat'iy narxli shartnoma",
+                    "Tovar sotib olish uchun kredit",
+                    "Tovarni sug'urtalash",
+                    "Tovarga chegirma"
+                ],
+                correct: 0,
+                difficulty: "medium",
+                points: 20
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let timer;
+        let timeLeft = 30;
+        let totalTime = 0;
+        let questionStartTime;
+
+        function startQuiz() {
+            document.querySelector('.start-screen').classList.remove('active');
+            document.querySelector('.quiz-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            questionStartTime = Date.now();
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = 
+                `${currentQuestionIndex + 1}-savol / ${questions.length}`;
+            
+            document.getElementById('questionText').textContent = question.question;
+            
+            const badge = document.getElementById('difficultyBadge');
+            if (question.difficulty === 'easy') {
+                badge.textContent = 'Oson savol — 10 ball';
+                badge.className = 'difficulty-badge difficulty-easy';
+            } else {
+                badge.textContent = "O'rta savol — 20 ball";
+                badge.className = 'difficulty-badge difficulty-medium';
+            }
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            updateProgress();
+            startTimer();
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextButton').disabled = true;
+        }
+
+        function selectOption(selectedIndex) {
+            if (document.querySelector('.option.correct') || 
+                document.querySelector('.option.incorrect')) {
+                return;
+            }
+            
+            clearInterval(timer);
+            
+            const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
+            totalTime += timeSpent;
+            
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                option.classList.add('disabled');
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                }
+                if (index === selectedIndex && selectedIndex !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            const feedback = document.getElementById('feedback');
+            if (selectedIndex === question.correct) {
+                score += question.points;
+                correctAnswers++;
+                feedback.innerHTML = `<strong>✅ To'g'ri!</strong> +${question.points} ball`;
+                feedback.style.background = '#d4edda';
+            } else {
+                feedback.innerHTML = `<strong>❌ Noto'g'ri!</strong> To'g'ri javob: ${question.options[question.correct]}`;
+                feedback.style.background = '#f8d7da';
+            }
+            
+            feedback.style.display = 'block';
+            document.getElementById('currentScore').textContent = `Ball: ${score}`;
+            document.getElementById('nextButton').disabled = false;
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    selectOption(-1);
+                }
+            }, 1000);
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            
+            document.querySelector('.quiz-screen').classList.remove('active');
+            document.querySelector('.result-screen').classList.add('active');
+            
+            const percentage = Math.round((correctAnswers / questions.length) * 100);
+            const avgTime = Math.round(totalTime / questions.length);
+            
+            document.getElementById('finalScore').textContent = `${score} / 350`;
+            document.getElementById('correctCount').textContent = `${correctAnswers} / ${questions.length}`;
+            document.getElementById('incorrectCount').textContent = questions.length - correctAnswers;
+            document.getElementById('percentage').textContent = percentage + '%';
+            document.getElementById('avgTime').textContent = avgTime + ' soniya';
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = "🏆 A'lo! Siz bozor kon'yunkturasini juda yaxshi bilasiz!";
+            } else if (percentage >= 75) {
+                message = '🎖️ Juda yaxshi! Natijangiz ajoyib!';
+            } else if (percentage >= 60) {
+                message = '👍 Yaxshi! Hali yaxshilashga joy bor!';
+            } else if (percentage >= 40) {
+                message = "📚 Yomon emas, lekin materialni takrorlash kerak";
+            } else {
+                message = "💪 Mavzuni batafsil o'rganishni tavsiya qilamiz";
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            totalTime = 0;
+            
+            document.querySelector('.result-screen').classList.remove('active');
+            document.querySelector('.start-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
